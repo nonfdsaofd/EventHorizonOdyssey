@@ -421,5 +421,5 @@ void main() { vec2 ndc = (aPos/uScreen)*2.0-1.0; ndc.y = -ndc.y; gl_Position = v
 inline const char* FS_HUD = R"GLSL(
 #version 330 core
 in vec2 vUV; in vec4 vColor; uniform sampler2D uFontTex; uniform int uUseTex; out vec4 FragColor;
-void main() { if (uUseTex==1) { float a=texture(uFontTex,vUV).r; if(a<0.1)discard; FragColor=vec4(vColor.rgb,vColor.a*a); } else FragColor=vColor; }
+void main() { if (uUseTex==1) { vec4 t=texture(uFontTex,vUV); if(t.a<0.02)discard; FragColor=t; } else FragColor=vColor; }
 )GLSL";
