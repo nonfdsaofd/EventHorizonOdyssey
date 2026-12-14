@@ -398,7 +398,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
         // Keep the exterior camera closer to the accretion-disk plane so the
         // black hole sits higher in the panoramic canopy instead of behind the
         // ship's lower hull, especially during the final approach.
-        float elevY = 0.25f + 0.07f * (g_app.distRs - 2.35f);
+        const float elevY = 0.25f; // Fixed observer height: distant scenery must not slide as the black hole approaches.
         Vec3 camWorld = {g_app.camPos.x, g_app.camPos.y + elevY, g_app.camPos.z};
         Mat4 viewSpace = Mat4::lookAt(camWorld, camWorld + lookDir, {0, 1, 0});
         Mat4 vpSpace = projSpace * viewSpace;
@@ -481,7 +481,8 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
         Vec3 moonPos = thalassaPos + Vec3{std::cos(moonAng) * 12.5f, std::sin(moonAng) * 2.2f, std::sin(moonAng) * 12.5f};
         drawPlanet(moonPos, 1.55f, g_app.simTime * 0.12f, 0.05f, 12, {1,1,1}, false, {0,0,0});
 
-        Vec3 pyrosPos = {24.0f, -11.0f, -28.0f - g_app.distRs * 0.35f};
+        // World-anchored planet: its position is independent of ship approach progress.
+        const Vec3 pyrosPos = {24.0f, -11.0f, -38.5f};
         drawPlanet(pyrosPos, 3.8f, g_app.simTime * 0.09f, 0.12f, 13, {1,1,1}, true, {1.0f, 0.35f, 0.10f});
 
         Vec3 boreasPos = {-78.0f, 34.0f, -110.0f};
