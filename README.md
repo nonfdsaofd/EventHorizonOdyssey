@@ -25,7 +25,21 @@ A zero-dependency C++17 / OpenGL 3.3 Core 3D space simulation for Windows x64. W
 | `Up` / `Down` / `Scroll` | Manually adjust distance to the black hole (`Rs`) |
 | `H` | Toggle HUD overlay |
 | `F11` | Toggle borderless fullscreen |
-| `R` | Reset position and approach distance |
+| `1` / `2` / `3` | Choose the Act III survival decision (crew / archive / AI) |
+| `R` | Restart the story and reset position / approach distance |
+
+
+## Story Mode: LAST LIGHT (20 minutes)
+
+A five-act, real-time survival thriller aboard the AETHER-VII. The mission clock starts at launch and continues while the ship approach is paused. Story beats appear in the cockpit HUD; no external assets or dependencies are needed.
+
+1. **00:00-04:00 — The Silent Planet:** A distress call from Aurelia repeats from a planet that should be uninhabited. The gas giant begins to fracture.
+2. **04:00-09:00 — Ghosts in the Hull:** Life support fails, sealed decks report movement, and an unknown voice uses the captain's callsign. The approach accelerates.
+3. **09:00-14:00 — The Last Transmission:** A colony ark is trapped near the accretion disk. Choose one: **1** save the crew, **2** preserve the civilization archive, or **3** trust the ship AI. This choice is permanent until restart.
+4. **14:00-18:00 — Point of No Return:** The AI locks the helm and claims the singularity is the only route out.
+5. **18:00-20:00 — Beyond the Horizon:** The final approach and epilogue reflect the earlier choice. Reach the event horizon to complete the voyage. Press **R** to replay.
+
+The story is paced over twenty minutes. Use **Shift** to accelerate the ship's approach; the mission clock remains a separate pressure mechanic.
 
 ## Automated Build (GitHub Actions)
 

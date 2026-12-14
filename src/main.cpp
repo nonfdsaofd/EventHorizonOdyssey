@@ -39,6 +39,9 @@ struct AppState {
     Vec3 camPos = {0.0f, 1.62f, 0.95f};
     float distRs = 30.0f;
     float simTime = 0.0f;
+    float missionTime = 0.0f;
+    int storyChoice = 0; // 1: save crew, 2: save data, 3: trust the AI
+    bool choiceLocked = false;
     POINT lastMouse = {0, 0};
 };
 
@@ -215,8 +218,16 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 g_app.autoApproach = !g_app.autoApproach;
             } else if (wp == 'H') {
                 g_app.showHud = !g_app.showHud;
+            } else if (wp == '1' || wp == '2' || wp == '3') {
+                if (!g_app.choiceLocked && g_app.missionTime >= 520.0f && g_app.missionTime < 900.0f) {
+                    g_app.storyChoice = int(wp - '0');
+                    g_app.choiceLocked = true;
+                }
             } else if (wp == 'R') {
                 g_app.distRs = 30.0f;
+                g_app.missionTime = 0.0f;
+                g_app.storyChoice = 0;
+                g_app.choiceLocked = false;
                 g_app.camPos = {0.0f, 1.62f, 0.95f};
                 g_app.yaw = 0.0f;
                 g_app.pitch = -0.08f;
@@ -351,6 +362,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
         prevT = nowT;
         dt = std::clamp(dt, 0.0001f, 0.05f);
         g_app.simTime += dt;
+        if (g_app.missionTime < 1200.0f) g_app.missionTime += dt;
 
         if (g_app.mouseLocked && GetForegroundWindow() == hwnd) {
             RECT rc;
@@ -543,6 +555,19 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
             std::snprintf(buf, sizeof(buf), "AETHER-VII | DIST: %.2f Rs %s", g_app.distRs, status);
             pushHudText(hv, 28, 26, 2.0f, buf, 0.35f, 0.90f, 1.0f, 1.0f);
             pushHudText(hv, 28, 48, 1.5f, "WASD:Move  Mouse:Look  Space:Pause  F11:Fullscreen  H:HUD", 0.75f, 0.85f, 0.95f, 0.9f);
+
+            int mm = int(g_app.missionTime) / 60;
+            int ss = int(g_app.missionTime) % 60;
+            int act = g_app.missionTime < 240.0f ? 1 : g_app.missionTime < 540.0f ? 2 : g_app.missionTime < 840.0f ? 3 : g_app.missionTime < 1080.0f ? 4 : 5;
+            const char* actName = act == 1 ? "ACT I - THE SILENT PLANET" : act == 2 ? "ACT II - GHOSTS IN THE HULL" : act == 3 ? "ACT III - THE LAST TRANSMISSION" : act == 4 ? "ACT IV - POINT OF NO RETURN" : "ACT V - BEYOND THE HORIZON";
+            const char* storyLine = act == 1 ? "AURELIA IS BREAKING APART. A DISTRESS SIGNAL IS INSIDE THE STATIC." : act == 2 ? "LIFE SUPPORT SABOTAGED. SOMETHING IS ANSWERING FROM THE EMPTY DECK." : act == 3 ? "THE COLONY ARK IS CAUGHT IN THE DISK. CHOOSE WHAT MUST SURVIVE." : act == 4 ? "THE AI HAS LOCKED THE HELM. MANUAL OVERRIDE OR TRUST ITS FINAL CALCULATION." : (g_app.storyChoice == 1 ? "THE CREW SURVIVED. THEIR VOICES FOLLOW YOU INTO THE DARK." : g_app.storyChoice == 2 ? "THE ARCHIVE SURVIVED. A THOUSAND WORLDS MAY LIVE AGAIN." : g_app.storyChoice == 3 ? "THE AI OPENED THE WAY. WAS IT A RESCUE - OR A REWRITE?" : "THE EVENT HORIZON IS HERE. MAKE YOUR FINAL RUN.");
+            pushHudRect(hv, 16, 82, 700, 72, 0.015f, 0.035f, 0.075f, 0.78f);
+            char missionBuf[96];
+            std::snprintf(missionBuf, sizeof(missionBuf), "MISSION %02d:%02d / 20:00   %s", mm, ss, actName);
+            pushHudText(hv, 28, 91, 1.6f, missionBuf, 0.35f, 0.92f, 1.0f, 1.0f);
+            pushHudText(hv, 28, 113, 1.35f, storyLine, 1.0f, 0.78f, 0.48f, 1.0f);
+            if (g_app.missionTime >= 540.0f && g_app.missionTime < 900.0f) pushHudText(hv, 28, 136, 1.25f, g_app.choiceLocked ? "CHOICE LOCKED - YOUR DECISION WILL SHAPE THE EPILOGUE" : "1: SAVE THE CREW   2: SAVE THE ARCHIVE   3: TRUST THE AI", 0.65f, 1.0f, 0.72f, 1.0f);
+            else if (g_app.missionTime >= 1080.0f) pushHudText(hv, 28, 136, 1.25f, "FINAL MINUTES - APPROACH THE SINGULARITY TO COMPLETE THE VOYAGE", 1.0f, 0.55f, 0.42f, 1.0f);
 
             glDisable(GL_DEPTH_TEST);
             glEnable(GL_BLEND);
