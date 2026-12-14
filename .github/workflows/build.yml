@@ -74,3 +74,15 @@ jobs:
         with:
           files: EventHorizonOdyssey.exe
           generate_release_notes: true
+      - name: Publish Last Light branch EXE
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/game/last-light-20min'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: last-light-20min-build
+          name: Last Light - Windows Build
+          target_commitish: game/last-light-20min
+          body: "Standalone Windows x64 EXE built from the game/last-light-20min branch. This release does not modify main."
+          files: EventHorizonOdyssey.exe
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
