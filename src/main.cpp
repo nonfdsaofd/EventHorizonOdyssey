@@ -411,17 +411,21 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        glDisable(GL_DEPTH_TEST);
+        glEnable(GL_DEPTH_TEST);
+        glDepthMask(GL_TRUE);
+        glDepthFunc(GL_LEQUAL); // allow sky pixels (depth 1) to write their color
         glDisable(GL_BLEND);
         glUseProgram(progBH);
         glUniform2f(glGetUniformLocation(progBH, "uResolution"), float(g_app.width), float(g_app.height));
         glUniform1f(glGetUniformLocation(progBH, "uTime"), g_app.simTime);
         glUniform1f(glGetUniformLocation(progBH, "uDist"), g_app.distRs);
         glUniformMatrix4fv(glGetUniformLocation(progBH, "uInvViewProj"), 1, GL_FALSE, invVPSpace.m);
+        glUniformMatrix4fv(glGetUniformLocation(progBH, "uViewProj"), 1, GL_FALSE, vpSpace.m);
         glUniform3f(glGetUniformLocation(progBH, "uCamWorldPos"), camWorld.x, camWorld.y, camWorld.z);
         glBindVertexArray(vaoEmpty);
         glDrawArrays(GL_TRIANGLES, 0, 3);
 
+        glDepthFunc(GL_LESS);
         glEnable(GL_DEPTH_TEST);
         glEnable(GL_CULL_FACE);
         glCullFace(GL_BACK);

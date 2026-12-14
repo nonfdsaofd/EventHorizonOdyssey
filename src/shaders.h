@@ -16,7 +16,7 @@ in vec2 vUV;
 out vec4 FragColor;
 uniform vec2 uResolution;
 uniform float uTime, uDist;
-uniform mat4 uInvViewProj;
+uniform mat4 uInvViewProj, uViewProj;
 uniform vec3 uCamWorldPos;
 
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx)*0.1031); p3 += dot(p3, p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
@@ -100,10 +100,25 @@ void main() {
     vec3 pos = vec3(dot(rel,diskX), dot(rel,diskY), dot(rel,diskZ));
     vec3 rd  = normalize(vec3(dot(rayDir,diskX), dot(rayDir,diskY), dot(rayDir,diskZ)));
     float rs = 1.0, rISCO = 1.75, rOuter = 9.2, transmittance = 1.0;
-    vec3 accumGlow = vec3(0.0); bool hitHorizon = false;
+    vec3 accumGlow = vec3(0.0);
+    bool hitHorizon = false;
+    // The black-hole background is raymarched, so explicitly write the depth
+    // of its first visible disk / photon-sphere / horizon event. This lets real
+    // 3D planets behind it be occluded by the black hole instead of painting
+    // over the fullscreen background pass.
+    vec3 depthPos = vec3(0.0);
+    bool hasDepthHit = false;
     for (int i=0; i<96; ++i) {
         float r = length(pos);
-        if (r < rs*1.02) { hitHorizon = true; break; }
+        if (r < rs*1.02) {
+            hitHorizon = true;
+            if (!hasDepthHit) { depthPos = pos; hasDepthHit = true; }
+            break;
+        }
+        if (!hasDepthHit && r < 1.80) {
+            depthPos = pos;
+            hasDepthHit = true;
+        }
         if (r > 48.0 && dot(pos, rd) > 0.0) break;
         float stepSize = clamp(r*0.085, 0.035, 0.65);
         if (abs(pos.y) < 0.8 && r < rOuter+1.5) stepSize = min(stepSize, max(0.025, abs(pos.y)*0.45+0.025));
@@ -114,6 +129,7 @@ void main() {
             vec3 hitP = mix(pos, nextPos, abs(pos.y)/(abs(pos.y)+abs(nextPos.y)+1e-6));
             float rad = length(hitP.xz);
             if (rad > rISCO && rad < rOuter) {
+                if (!hasDepthHit) { depthPos = hitP; hasDepthHit = true; }
                 float u = (rad-rISCO)/(rOuter-rISCO), swirl = atan(hitP.z, hitP.x) + uTime*(2.6/pow(rad,1.35))*0.85;
                 float n1 = fbm2(vec2(rad*2.2, swirl*2.0)), n2 = fbm2(vec2(rad*5.0-uTime*0.3, swirl*4.0));
                 float density = smoothstep(0.0,0.08,u)*smoothstep(1.0,0.25,u)*(0.45+0.55*(sin(swirl*3.0-rad*2.6+n1*3.0)*0.5+0.5))*(0.55+0.45*n2);
@@ -134,6 +150,15 @@ void main() {
     vec3 color = accumGlow + transmittance*bg;
     color = (color*(2.51*color+0.03))/(color*(2.43*color+0.59)+0.14);
     FragColor = vec4(pow(clamp(color,0.0,1.0), vec3(1.0/2.2)), 1.0);
+
+    if (hasDepthHit) {
+        vec3 hitWorld = vec3(0.0, 0.0, -uDist) + diskRot * depthPos;
+        vec4 hitClip = uViewProj * vec4(hitWorld, 1.0);
+        gl_FragDepth = clamp((hitClip.z / hitClip.w) * 0.5 + 0.5, 0.0, 1.0);
+    } else {
+        // Clear-sky pixels stay at the far plane so foreground planets remain visible.
+        gl_FragDepth = 1.0;
+    }
 }
 )GLSL";
 
