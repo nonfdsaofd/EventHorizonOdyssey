@@ -323,6 +323,46 @@ void main() {
         return;
     }
 
+    // mat 16: tiny procedural ocean world inside the bridge hologram.
+    if (mat == 16) {
+        vec3 lp = normalize(vLocalPos);
+        float continent = fbm3(lp * 3.6 + vec3(1.7, 2.4, 0.8));
+        float detail = fbm3(lp * 13.0 + vec3(4.1, 0.7, 2.3));
+        float landMask = smoothstep(0.465, 0.535, continent + (detail - 0.5) * 0.12);
+        float desertMask = smoothstep(0.58, 0.76, fbm3(lp * 5.5 + vec3(7.0, 1.0, 3.0)));
+        vec3 ocean = mix(vec3(0.012, 0.075, 0.22), vec3(0.025, 0.24, 0.48), smoothstep(0.25, 0.72, detail));
+        vec3 land = mix(vec3(0.075, 0.27, 0.16), vec3(0.56, 0.39, 0.20), desertMask);
+        vec3 surface = mix(ocean, land, landMask);
+        float polar = smoothstep(0.78, 0.96, abs(lp.y) + continent * 0.08);
+        surface = mix(surface, vec3(0.76, 0.86, 0.91), polar * 0.82);
+        float cloudField = fbm3(lp * 10.0 + vec3(uTime * 0.025, 1.9, -uTime * 0.012));
+        float cloud = smoothstep(0.59, 0.76, cloudField) * (0.72 + 0.28 * fbm3(lp * 23.0));
+        vec3 pN = perturbNormal(N, lp, 11.0, 0.10);
+        float day = max(dot(pN, starLightDir), 0.0);
+        float bhFill = max(dot(pN, bhLightDir), 0.0);
+        float oceanSpec = pow(max(dot(N, normalize(starLightDir + V)), 0.0), 42.0) * (1.0 - landMask);
+        float night = 1.0 - smoothstep(-0.18, 0.18, dot(N, starLightDir));
+        float cityLights = landMask * step(0.76, vnoise3(lp * 34.0)) * night;
+        float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+        vec3 color = surface * (0.055 + day * 1.28)
+                   + surface * vec3(0.18, 0.42, 0.78) * bhFill * 0.32
+                   + vec3(0.78, 0.90, 1.0) * oceanSpec * 0.55
+                   + vec3(0.80, 0.88, 1.0) * cloud * (0.10 + day * 0.72)
+                   + vec3(1.0, 0.62, 0.28) * cityLights * 0.48
+                   + vec3(0.08, 0.42, 1.0) * rim * 0.42;
+        FragColor = vec4(color, 1.0);
+        return;
+    }
+    // mat 17: thin blue atmosphere, retained only on the planetary limb.
+    if (mat == 17) {
+        float ndv = max(dot(N, V), 0.0);
+        float limb = pow(1.0 - ndv, 2.25);
+        if (limb < 0.045) discard;
+        float sunSide = 0.22 + 0.78 * max(dot(N, starLightDir), 0.0);
+        vec3 glow = vec3(0.12, 0.56, 1.0) * limb * sunSide * 2.1;
+        FragColor = vec4(glow, 1.0);
+        return;
+    }
     // mat 15: 3D Atmospheric Scattering Shell (outer glowing limb)
     if (mat == 15) {
         float ndv = max(dot(N, V), 0.0);

@@ -175,7 +175,10 @@ inline void buildCockpitMesh(Mesh& opaque, Mesh& glass, Mesh& holo) {
     addBox(opaque, {0.0f, 0.69f, 0.45f}, {0.38f, 0.03f, 0.38f}, midMetal, 0.0f);
     addTorus(opaque, {0.0f, 0.72f, 0.45f}, 0.28f, 0.015f, 32, 12, trimCyan, 2.0f);
 
-    addSphere(holo, {0, 0, 0}, 0.085f, 16, 24, {0.05f, 0.06f, 0.11f}, 0.0f);
+    // A tiny but detailed ocean world replaces the old unlit black sphere.
+    addSphere(holo, {0, 0, 0}, 0.085f, 24, 36, {1.0f, 1.0f, 1.0f}, 16.0f);
+    // Slightly larger atmosphere shell; the shader only keeps its luminous limb.
+    addSphere(holo, {0, 0, 0}, 0.092f, 24, 36, {0.16f, 0.62f, 1.0f}, 17.0f);
     addTorus(holo, {0, 0, 0}, 0.145f, 0.014f, 32, 12, trimAmber, 2.0f);
     addTorus(holo, {0, 0, 0}, 0.205f, 0.008f, 32, 10, trimCyan, 2.0f);
 }

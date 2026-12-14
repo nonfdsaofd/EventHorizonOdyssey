@@ -31,6 +31,9 @@ struct AppState {
     bool mouseLocked = false;
     bool autoApproach = true;
     bool showHud = true;
+    bool fullscreen = false;
+    LONG_PTR windowedStyle = 0;
+    WINDOWPLACEMENT windowedPlacement = {};
     float yaw = 0.0f;
     float pitch = -0.08f;
     Vec3 camPos = {0.0f, 1.62f, 0.95f};
@@ -159,6 +162,36 @@ static void setCursorLock(HWND hwnd, bool lock) {
     }
 }
 
+static void toggleFullscreen(HWND hwnd) {
+    if (!g_app.fullscreen) {
+        g_app.windowedStyle = GetWindowLongPtrA(hwnd, GWL_STYLE);
+        g_app.windowedPlacement.length = sizeof(WINDOWPLACEMENT);
+        if (!GetWindowPlacement(hwnd, &g_app.windowedPlacement)) return;
+
+        MONITORINFO monitorInfo = {};
+        monitorInfo.cbSize = sizeof(monitorInfo);
+        HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+        if (!GetMonitorInfoA(monitor, &monitorInfo)) return;
+
+        SetWindowLongPtrA(hwnd, GWL_STYLE,
+                          (g_app.windowedStyle & ~static_cast<LONG_PTR>(WS_OVERLAPPEDWINDOW)) |
+                          WS_POPUP | WS_VISIBLE);
+        SetWindowPos(hwnd, HWND_TOP,
+                     monitorInfo.rcMonitor.left, monitorInfo.rcMonitor.top,
+                     monitorInfo.rcMonitor.right - monitorInfo.rcMonitor.left,
+                     monitorInfo.rcMonitor.bottom - monitorInfo.rcMonitor.top,
+                     SWP_FRAMECHANGED | SWP_NOOWNERZORDER);
+        g_app.fullscreen = true;
+    } else {
+        SetWindowLongPtrA(hwnd, GWL_STYLE, g_app.windowedStyle);
+        SetWindowPlacement(hwnd, &g_app.windowedPlacement);
+        SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
+                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER |
+                     SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+        g_app.fullscreen = false;
+    }
+}
+
 static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
         case WM_CLOSE:
@@ -174,7 +207,9 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             if (!g_app.mouseLocked) setCursorLock(hwnd, true);
             return 0;
         case WM_KEYDOWN:
-            if (wp == VK_ESCAPE) {
+            if (wp == VK_F11 && (lp & (1L << 30)) == 0) {
+                toggleFullscreen(hwnd);
+            } else if (wp == VK_ESCAPE) {
                 setCursorLock(hwnd, !g_app.mouseLocked);
             } else if (wp == VK_SPACE) {
                 g_app.autoApproach = !g_app.autoApproach;
@@ -360,7 +395,10 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
         Mat4 projSpace = Mat4::perspective(62.0f * 3.14159265f / 180.0f, aspect, 0.2f, 500.0f);
         Mat4 projShip  = Mat4::perspective(62.0f * 3.14159265f / 180.0f, aspect, 0.05f, 40.0f);
 
-        float elevY = 1.6f + 0.24f * (g_app.distRs - 2.35f);
+        // Keep the exterior camera closer to the accretion-disk plane so the
+        // black hole sits higher in the panoramic canopy instead of behind the
+        // ship's lower hull, especially during the final approach.
+        float elevY = 0.25f + 0.07f * (g_app.distRs - 2.35f);
         Vec3 camWorld = {g_app.camPos.x, g_app.camPos.y + elevY, g_app.camPos.z};
         Mat4 viewSpace = Mat4::lookAt(camWorld, camWorld + lookDir, {0, 1, 0});
         Mat4 vpSpace = projSpace * viewSpace;
@@ -488,12 +526,12 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
 
         if (g_app.showHud) {
             std::vector<HudVert> hv;
-            pushHudRect(hv, 16, 16, 470, 56, 0.03f, 0.07f, 0.12f, 0.72f);
+            pushHudRect(hv, 16, 16, 700, 56, 0.03f, 0.07f, 0.12f, 0.72f);
             char buf[128];
             const char* status = g_app.autoApproach ? "[APPROACH]" : "[PAUSED]";
             std::snprintf(buf, sizeof(buf), "AETHER-VII | DIST: %.2f Rs %s", g_app.distRs, status);
             pushHudText(hv, 28, 26, 2.0f, buf, 0.35f, 0.90f, 1.0f, 1.0f);
-            pushHudText(hv, 28, 48, 1.5f, "WASD:Walk  Mouse:Look(Click/ESC)  Space:Pause  R:Reset  H:HUD", 0.75f, 0.85f, 0.95f, 0.9f);
+            pushHudText(hv, 28, 48, 1.5f, "WASD:Move  Mouse:Look  Space:Pause  F11:Fullscreen  H:HUD", 0.75f, 0.85f, 0.95f, 0.9f);
 
             glDisable(GL_DEPTH_TEST);
             glEnable(GL_BLEND);

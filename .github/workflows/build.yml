@@ -1,5 +1,4 @@
 name: Build Windows x64 EXE
-
 on:
   push:
     branches: [ main ]
@@ -7,23 +6,18 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
   build-win64:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Install MinGW-w64 cross-compiler
         run: |
           sudo apt-get update
           sudo apt-get install -y mingw-w64
-
       - name: Check GLSL reserved words
         run: |
           python3 - << 'EOF'
@@ -52,7 +46,6 @@ jobs:
               sys.exit(1)
           print(f"GLSL check passed ({len(shaders)} shaders, 0 reserved word hits).")
           EOF
-
       - name: Compile standalone Windows x64 EXE
         run: |
           x86_64-w64-mingw32-g++ -O3 -std=c++17 -Isrc \
@@ -61,16 +54,21 @@ jobs:
             src/main.cpp -o EventHorizonOdyssey.exe \
             -lopengl32 -lgdi32 -luser32 -lwinmm -mwindows
           x86_64-w64-mingw32-strip EventHorizonOdyssey.exe
+          file EventHorizonOdyssey.exe
           ls -lh EventHorizonOdyssey.exe
-
-      - name: Upload EXE artifact
-        uses: actions/upload-artifact@v4
+      - name: Publish direct EXE download for main
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+        uses: softprops/action-gh-release@v2
         with:
-          name: EventHorizonOdyssey-win64
-          path: EventHorizonOdyssey.exe
-          retention-days: 90
-
-      - name: Create GitHub Release on tag
+          tag_name: latest-build
+          name: Latest Windows Build
+          target_commitish: main
+          body: "Latest standalone Windows x64 executable built from the main branch. Download EventHorizonOdyssey.exe below."
+          files: EventHorizonOdyssey.exe
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+      - name: Publish versioned release EXE
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:

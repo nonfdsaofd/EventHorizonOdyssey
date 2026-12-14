@@ -24,11 +24,12 @@ A zero-dependency C++17 / OpenGL 3.3 Core 3D space simulation for Windows x64. W
 | `Shift` | Sprint / Speed up approach |
 | `Up` / `Down` / `Scroll` | Manually adjust distance to the black hole (`Rs`) |
 | `H` | Toggle HUD overlay |
+| `F11` | Toggle borderless fullscreen |
 | `R` | Reset position and approach distance |
 
 ## Automated Build (GitHub Actions)
 
-Every push to `main` or tag `v*` triggers `.github/workflows/build.yml`, which cross-compiles `EventHorizonOdyssey.exe` via `mingw-w64` on `ubuntu-latest` and uploads it as a build artifact (`EventHorizonOdyssey-win64`). Pushing a `v*` tag also publishes a GitHub Release with the `.exe` attached.
+Every push to `main` or tag `v*` triggers `.github/workflows/build.yml`, which cross-compiles a standalone `EventHorizonOdyssey.exe` via `mingw-w64` on `ubuntu-latest`. The workflow publishes the raw `.exe` as a direct-download asset in the rolling **Latest Windows Build** release; pushing a `v*` tag also publishes the same standalone `.exe` in that version release. It does not create or upload a ZIP artifact.
 
 ## Local Cross-Compilation (Linux / WSL)
 
