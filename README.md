@@ -1,58 +1,77 @@
-# Event Horizon Odyssey (AETHER-VII Bridge)
+# 最后的微光（LAST LIGHT）
 
-A zero-dependency C++17 / OpenGL 3.3 Core 3D space simulation for Windows x64. Walk freely inside the **AETHER-VII** starship bridge as it approaches a spinning, gravitationally lensed black hole from above its tilted accretion disk, surrounded by procedural 3D planets, moons, planetary rings, and asteroid fields.
+**20 分钟第一人称科幻生存冒险**
 
-## Features
+基于 Win32 + OpenGL 3.3 Core 的独立 Windows x64 游戏。你将作为深空巡航舰 **AETHER-VII** 的代理舰长，在黑洞吞没星系之前完成救援、修复和最后的抉择。
 
-- **Real-Time Black Hole Raymarcher (`FS_BLACKHOLE`)**: 96-step relativistic geodesic raymarching with gravitational lensing, Doppler-beamed accretion disk, photon ring glow, Milky Way band, nebulae, distant spiral galaxy, and a pulsing twin-jet pulsar.
-- **True 3D Procedural Celestial Bodies (`FS_SCENE`)**:
-  - **Aurelia**: Banded gas giant with storm vortex, atmospheric limb scattering, and tilted 3D planetary rings with Cassini gap & real-time ray-sphere planet shadow.
-  - **Thalassa & Moon**: Oceanic exoplanet with 3D normal-perturbed continental relief, specular ocean reflection, moving cloud layer, night-side city lights, and an orbiting cratered rocky moon.
-  - **Pyros**: Tidally heated volcanic world with glowing lava fissures.
-  - **Boreas & Kaelen**: Ice giant and dwarf planet, plus 36 rotating 3D asteroids.
-- **Interactive AETHER-VII Bridge**:
-  - Panoramic tinted canopy glass, structural ribs, captain's chair, side consoles, neon strips, 5 animated telemetry screens, and a central spherical holographic black-hole projector.
-- **Zero External Dependencies**: Pure Win32 API + dynamically loaded OpenGL 3.3 Core (`wglGetProcAddress`), compiled into a single standalone `.exe`.
+这不是一段自动播放的剧情。玩家必须在驾驶舱中自由移动，寻找闪烁的目标浮标，亲自操作控制台，并为输入错误和延误承担后果。
 
-## Controls
+## 游戏体验
 
-| Input | Action |
+- **第一人称驾驶舱探索**：WASD 自由移动，鼠标环视；目标浮标会指引当前任务。
+- **交互式控制台**：靠近目标按 E，按屏幕给出的键位序列完成操作。输入错误会重置进度、消耗倒计时并损伤船体。
+- **动态生存压力**：生命维持、船体完整度和导航稳定度持续变化；警报会触发音效、红色警示和驾驶舱震动。
+- **可见的外部事件**：Aurelia 行星逐渐崩解，殖民方舟进入视野；玩家的选择会改变方舟周围出现的发光逃生舱或数据核心。
+- **多结局**：拯救船员、保存文明档案、信任 AI，或因关键系统崩溃迎来黑暗结局。
+
+## 20 分钟剧情流程
+
+| 时间 | 章节 | 玩家要做的事 |
+|---|---|---|
+| 00:00–04:00 | 第一幕：沉默的星球 | 前往通讯台，解码来自 Aurelia 星系的求救信标。 |
+| 04:00–09:00 | 第二幕：船体幽灵 | 修复生命维持、反应堆和导航稳定器，并解锁舰尾紧急逃生舱。系统会持续受损，必须亲自维修。 |
+| 09:00–14:00 | 第三幕：最后的通讯 | 前往中央决策台，在方舟船员、文明档案和舰载 AI 之间作出不可撤销的选择。 |
+| 14:00–18:00 | 第四幕：不可逆点 | AI 锁死驾驶权限。前往手动控制台，完成按键序列夺回飞船。导航稳定度越低，黑洞引力造成的视野震荡越明显。 |
+| 18:00–20:00 | 第五幕：事件视界 | 飞船沿剧情轨迹接近事件视界。前往舰尾逃生舱，输入最后的弹射序列；根据此前的维修和选择进入不同结局。 |
+
+## 操作说明
+
+| 按键 | 操作 |
 |---|---|
-| `W` `A` `S` `D` | Walk inside the AETHER-VII bridge |
-| `Mouse` | Look around (Left-click window to lock cursor, `ESC` to unlock) |
-| `Space` | Pause / Resume automatic black hole approach |
-| `Shift` | Sprint / Speed up approach |
-| `Up` / `Down` / `Scroll` | Manually adjust distance to the black hole (`Rs`) |
-| `H` | Toggle HUD overlay |
-| `F11` | Toggle borderless fullscreen |
-| `1` / `2` / `3` | Choose the Act III survival decision (crew / archive / AI) |
-| `R` | Restart the story and reset position / approach distance |
+| WASD | 在驾驶舱内移动；控制台操作时按提示输入序列 |
+| 鼠标 | 环视（进入游戏后左键锁定鼠标） |
+| ESC | 解锁鼠标 |
+| E | 与附近的任务目标交互 |
+| 1 / 2 / 3 | 在第三幕作出救援决策 |
+| Shift | 快跑，并在飞行阶段加速接近黑洞 |
+| P | 暂停 / 继续任务 |
+| Space | 开启 / 关闭自动接近 |
+| ↑ / ↓ | 微调黑洞距离 |
+| 鼠标滚轮 | 微调黑洞距离 |
+| H | 隐藏 / 显示 HUD |
+| F11 | 无边框全屏 |
+| R | 从标题界面重新开始 |
 
+## 控制台序列
 
-## Story Mode: LAST LIGHT (20 minutes)
+当前任务目标会显示在 HUD 中。靠近蓝色浮标后按 E，然后按顺序输入：
 
-A five-act, real-time survival thriller aboard the AETHER-VII. The mission clock starts at launch and continues while the ship approach is paused. Story beats appear in the cockpit HUD; no external assets or dependencies are needed.
+| 任务 | 序列 |
+|---|---|
+| 求救信标解码 | W → A → D |
+| 生命维持重启 | S → D → W |
+| 反应堆功率重分配 | A → S → D → W |
+| 导航稳定器校准 | W → D → S → A |
+| 紧急逃生舱解锁 | A → D → W → S → D |
+| 手动控制权夺回 | W → A → S → D → W |
+| 最后逃生舱弹射 | W → S → S → D → D |
 
-1. **00:00-04:00 — The Silent Planet:** A distress call from Aurelia repeats from a planet that should be uninhabited. The gas giant begins to fracture.
-2. **04:00-09:00 — Ghosts in the Hull:** Life support fails, sealed decks report movement, and an unknown voice uses the captain's callsign. The approach accelerates.
-3. **09:00-14:00 — The Last Transmission:** A colony ark is trapped near the accretion disk. Choose one: **1** save the crew, **2** preserve the civilization archive, or **3** trust the ship AI. This choice is permanent until restart.
-4. **14:00-18:00 — Point of No Return:** The AI locks the helm and claims the singularity is the only route out.
-5. **18:00-20:00 — Beyond the Horizon:** The final approach and epilogue reflect the earlier choice. Reach the event horizon to complete the voyage. Press **R** to replay.
+错误输入会让序列从头开始、减少剩余时间并损伤船体。若操作超时，控制台会断开，玩家可以重新靠近并按 E 重试。
 
-The story is paced over twenty minutes. Use **Shift** to accelerate the ship's approach; the mission clock remains a separate pressure mechanic.
+## 结局
 
-## Automated Build (GitHub Actions)
+- **幸存者之光**：关键系统全部恢复、逃生舱解锁、手动控制权夺回，成功启动最后逃生舱，并选择优先救援方舟船员。
+- **文明火种**：完成关键任务、启动最后逃生舱并选择保存文明档案。
+- **彼岸回声**：完成关键任务、启动最后逃生舱并把最后的决定交给舰载 AI。
+- **黑暗吞噬**：关键任务未完成，或生命维持、船体、导航稳定度归零。
 
-Every push to `main` or tag `v*` triggers `.github/workflows/build.yml`, which cross-compiles a standalone `EventHorizonOdyssey.exe` via `mingw-w64` on `ubuntu-latest`. The workflow publishes the raw `.exe` as a direct-download asset in the rolling **Latest Windows Build** release; pushing a `v*` tag also publishes the same standalone `.exe` in that version release. It does not create or upload a ZIP artifact.
+## 构建与下载
 
-## Local Cross-Compilation (Linux / WSL)
+项目不依赖外部模型、贴图或运行库。舰桥、行星、碎片、殖民方舟和目标标记均由程序生成；中文 HUD 通过 Windows GDI 系统字体绘制，再上传到 OpenGL 纹理。
 
-```bash
-sudo apt-get install -y mingw-w64
-x86_64-w64-mingw32-g++ -O3 -std=c++17 -Isrc \
-  -static -static-libgcc -static-libstdc++ \
-  -Wall -Wextra -Wno-missing-field-initializers \
-  src/main.cpp -o EventHorizonOdyssey.exe \
-  -lopengl32 -lgdi32 -luser32 -lwinmm -mwindows
-x86_64-w64-mingw32-strip EventHorizonOdyssey.exe
-```
+- 需要 Windows x64 和支持 OpenGL 3.3 Core 的显卡驱动。
+- GitHub Actions 使用 MinGW-w64 交叉编译为单个静态链接 EXE。
+- 自动化测试覆盖章节时间线、所有控制台序列、选择分支、错误输入代价和结局判断。
+
+**开发分支**：game/last-light-zh-gameplay  
+**Windows 下载**：在仓库 Releases 中选择 LAST LIGHT 中文版。
