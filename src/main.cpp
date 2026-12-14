@@ -565,9 +565,10 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
             char missionBuf[96];
             std::snprintf(missionBuf, sizeof(missionBuf), "MISSION %02d:%02d / 20:00   %s", mm, ss, actName);
             pushHudText(hv, 28, 91, 1.6f, missionBuf, 0.35f, 0.92f, 1.0f, 1.0f);
-            pushHudText(hv, 28, 113, 1.35f, storyLine, 1.0f, 0.78f, 0.48f, 1.0f);
-            if (g_app.missionTime >= 540.0f && g_app.missionTime < 900.0f) pushHudText(hv, 28, 136, 1.25f, g_app.choiceLocked ? "CHOICE LOCKED - YOUR DECISION WILL SHAPE THE EPILOGUE" : "1: SAVE THE CREW   2: SAVE THE ARCHIVE   3: TRUST THE AI", 0.65f, 1.0f, 0.72f, 1.0f);
-            else if (g_app.missionTime >= 1080.0f) pushHudText(hv, 28, 136, 1.25f, "FINAL MINUTES - APPROACH THE SINGULARITY TO COMPLETE THE VOYAGE", 1.0f, 0.55f, 0.42f, 1.0f);
+            pushHudText(hv, 28, 113, 1.1f, storyLine, 1.0f, 0.78f, 0.48f, 1.0f);
+            if (g_app.missionTime >= 540.0f && g_app.missionTime < 900.0f) pushHudText(hv, 28, 136, 1.25f, g_app.choiceLocked ? "CHOICE LOCKED - YOUR DECISION WILL SHAPE THE EPILOGUE" : "1: SAVE THE CREW   2: SAVE THE ARCHIVE   3: TRUST THE AI", 0.58f, 1.0f, 0.72f, 1.0f);
+            else if (g_app.missionTime >= 1200.0f) pushHudText(hv, 28, 136, 1.0f, "MISSION COMPLETE - PRESS R TO REPLAY", 0.55f, 1.0f, 0.68f, 1.0f);
+            else if (g_app.missionTime >= 1080.0f) pushHudText(hv, 28, 136, 1.0f, "FINAL MINUTES - APPROACH THE SINGULARITY TO COMPLETE THE VOYAGE", 1.0f, 0.55f, 0.42f, 1.0f);
 
             glDisable(GL_DEPTH_TEST);
             glEnable(GL_BLEND);
