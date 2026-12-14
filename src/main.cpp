@@ -456,7 +456,13 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
             }
         };
 
-        Vec3 aureliaPos = {-52.0f, 16.0f, -68.0f};
+        // The black hole moves toward the ship as distRs decreases. Translate
+        // the whole local star system by the same amount so every planet keeps
+        // its authored position relative to the black hole, not to the cockpit.
+        // Positions below were authored around the initial black-hole distance (30 Rs).
+        const Vec3 sceneDrift = {0.0f, 0.0f, 30.0f - g_app.distRs};
+
+        Vec3 aureliaPos = Vec3{-52.0f, 16.0f, -68.0f} + sceneDrift;
         drawPlanet(aureliaPos, 11.5f, g_app.simTime * 0.04f, 0.34f, 9, {1,1,1}, true, {0.95f, 0.72f, 0.42f});
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -475,26 +481,26 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
         glEnable(GL_CULL_FACE);
         glDisable(GL_BLEND);
 
-        Vec3 thalassaPos = {46.0f, -6.0f, -52.0f};
+        Vec3 thalassaPos = Vec3{46.0f, -6.0f, -52.0f} + sceneDrift;
         drawPlanet(thalassaPos, 6.2f, g_app.simTime * 0.07f, 0.18f, 11, {1,1,1}, true, {0.28f, 0.68f, 1.0f});
         float moonAng = g_app.simTime * 0.25f;
         Vec3 moonPos = thalassaPos + Vec3{std::cos(moonAng) * 12.5f, std::sin(moonAng) * 2.2f, std::sin(moonAng) * 12.5f};
         drawPlanet(moonPos, 1.55f, g_app.simTime * 0.12f, 0.05f, 12, {1,1,1}, false, {0,0,0});
 
-        // World-anchored planet: its position is independent of ship approach progress.
-        const Vec3 pyrosPos = {24.0f, -11.0f, -38.5f};
+        // Pyros shares the same black-hole-centered coordinate frame.
+        const Vec3 pyrosPos = Vec3{24.0f, -11.0f, -38.5f} + sceneDrift;
         drawPlanet(pyrosPos, 3.8f, g_app.simTime * 0.09f, 0.12f, 13, {1,1,1}, true, {1.0f, 0.35f, 0.10f});
 
-        Vec3 boreasPos = {-78.0f, 34.0f, -110.0f};
+        Vec3 boreasPos = Vec3{-78.0f, 34.0f, -110.0f} + sceneDrift;
         drawPlanet(boreasPos, 9.2f, g_app.simTime * 0.035f, -0.25f, 14, {0.42f, 0.78f, 0.96f}, true, {0.45f, 0.85f, 1.0f});
 
-        Vec3 kaelenPos = {65.0f, 22.0f, -88.0f};
+        Vec3 kaelenPos = Vec3{65.0f, 22.0f, -88.0f} + sceneDrift;
         drawPlanet(kaelenPos, 3.2f, g_app.simTime * 0.06f, 0.10f, 14, {0.72f, 0.60f, 0.54f}, false, {0,0,0});
 
         glUniform1f(glGetUniformLocation(progScene, "uMatOverride"), 8.0f);
         glBindVertexArray(gpuSphere.vao);
         for (const auto& ast : asteroids) {
-            Mat4 ma = Mat4::translation(ast.pos) * Mat4::rotateY(ast.angle + g_app.simTime * ast.speed) * Mat4::scale(ast.scale);
+            Mat4 ma = Mat4::translation(ast.pos + sceneDrift) * Mat4::rotateY(ast.angle + g_app.simTime * ast.speed) * Mat4::scale(ast.scale);
             glUniformMatrix4fv(glGetUniformLocation(progScene, "uModel"), 1, GL_FALSE, ma.m);
             glDrawArrays(GL_TRIANGLES, 0, gpuSphere.count);
         }
